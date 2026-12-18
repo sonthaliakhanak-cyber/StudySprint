@@ -43,6 +43,18 @@ export function PomodoroTimer({ activeSubjects, onSavePomodoroSession }: Pomodor
   } | null>(null);
 
   const lastTickRef = useRef<number | null>(null);
+  const modeRef = useRef<TimerMode>(mode);
+  const secondsLeftRef = useRef(secondsLeft);
+  const activeFocusSecondsRef = useRef(activeFocusSeconds);
+  const selectedSubjectIdRef = useRef(selectedSubjectId);
+
+  useEffect(() => {
+    modeRef.current = mode;
+  }, [mode]);
+
+  useEffect(() => {
+    selectedSubjectIdRef.current = selectedSubjectId;
+  }, [selectedSubjectId]);
 
   useEffect(() => {
     if (activeSubjects.length === 0) {
@@ -66,44 +78,53 @@ export function PomodoroTimer({ activeSubjects, onSavePomodoroSession }: Pomodor
       const elapsedSec = Math.max(1, Math.round((now - (lastTickRef.current ?? now)) / 1000));
       lastTickRef.current = now;
 
-      if (mode === 'focus') {
-        setActiveFocusSeconds((prev) => prev + elapsedSec);
+      const currentMode = modeRef.current;
+      const nextSeconds = Math.max(0, secondsLeftRef.current - elapsedSec);
+      secondsLeftRef.current = nextSeconds;
+      setSecondsLeft(nextSeconds);
+
+      let nextActiveFocus = activeFocusSecondsRef.current;
+      if (currentMode === 'focus') {
+        nextActiveFocus += elapsedSec;
+        activeFocusSecondsRef.current = nextActiveFocus;
+        setActiveFocusSeconds(nextActiveFocus);
       }
 
-      setSecondsLeft((prev) => {
-        const next = Math.max(0, prev - elapsedSec);
-        if (next === 0) {
-          setIsRunning(false);
-          setHasStarted(false);
-          if (mode === 'focus') {
-            setCompletedCycles((c) => c + 1);
-            setCompletedNotification({
-              mode: 'focus',
-              activeSeconds: activeFocusSeconds + elapsedSec,
-              subjectId: selectedSubjectId,
-              saved: false,
-            });
-          } else {
-            setCompletedNotification({
-              mode,
-              activeSeconds: 0,
-              subjectId: selectedSubjectId,
-              saved: false,
-            });
-          }
+      if (nextSeconds === 0) {
+        window.clearInterval(intervalId);
+        lastTickRef.current = null;
+        setIsRunning(false);
+        setHasStarted(false);
+        if (currentMode === 'focus') {
+          setCompletedCycles((c) => c + 1);
+          setCompletedNotification({
+            mode: 'focus',
+            activeSeconds: nextActiveFocus,
+            subjectId: selectedSubjectIdRef.current,
+            saved: false,
+          });
+        } else {
+          setCompletedNotification({
+            mode: currentMode,
+            activeSeconds: 0,
+            subjectId: selectedSubjectIdRef.current,
+            saved: false,
+          });
         }
-        return next;
-      });
+      }
     }, 1000);
 
     return () => window.clearInterval(intervalId);
-  }, [isRunning, mode, activeFocusSeconds, selectedSubjectId]);
+  }, [isRunning]);
 
   const switchMode = (nextMode: TimerMode) => {
     setIsRunning(false);
     setHasStarted(false);
+    modeRef.current = nextMode;
     setMode(nextMode);
+    secondsLeftRef.current = MODE_DURATIONS[nextMode];
     setSecondsLeft(MODE_DURATIONS[nextMode]);
+    activeFocusSecondsRef.current = 0;
     setActiveFocusSeconds(0);
   };
 
@@ -111,8 +132,10 @@ export function PomodoroTimer({ activeSubjects, onSavePomodoroSession }: Pomodor
     if (isRunning) {
       setIsRunning(false);
     } else {
-      if (secondsLeft === 0) {
+      if (secondsLeftRef.current === 0) {
+        secondsLeftRef.current = MODE_DURATIONS[mode];
         setSecondsLeft(MODE_DURATIONS[mode]);
+        activeFocusSecondsRef.current = 0;
         setActiveFocusSeconds(0);
       }
       setCompletedNotification(null);
@@ -124,7 +147,9 @@ export function PomodoroTimer({ activeSubjects, onSavePomodoroSession }: Pomodor
   const handleReset = () => {
     setIsRunning(false);
     setHasStarted(false);
+    secondsLeftRef.current = MODE_DURATIONS[mode];
     setSecondsLeft(MODE_DURATIONS[mode]);
+    activeFocusSecondsRef.current = 0;
     setActiveFocusSeconds(0);
     setCompletedNotification(null);
   };
@@ -153,7 +178,9 @@ export function PomodoroTimer({ activeSubjects, onSavePomodoroSession }: Pomodor
       startTime: suggestion.startTime,
       endTime: suggestion.endTime,
     });
+    activeFocusSecondsRef.current = 0;
     setActiveFocusSeconds(0);
+    secondsLeftRef.current = MODE_DURATIONS[mode];
     setSecondsLeft(MODE_DURATIONS[mode]);
     setHasStarted(false);
   };

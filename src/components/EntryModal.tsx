@@ -81,8 +81,8 @@ export function EntryModal({
     } else {
       const today = getTodayLocal();
       const nowM = getNowMinutesLocal();
-      const safeEnd = Math.max(60, Math.min(nowM, 23 * 60 + 59));
-      const safeStart = Math.max(0, safeEnd - 45);
+      const safeEnd = Math.max(0, Math.min(nowM, 23 * 60 + 59));
+      const safeStart = Math.max(0, safeEnd - Math.min(45, safeEnd));
       setDate(prefill?.date ?? today);
       setStartTime(prefill?.startTime ?? minutesToTime24(safeStart));
       setEndTime(prefill?.endTime ?? minutesToTime24(safeEnd));
@@ -188,7 +188,10 @@ export function EntryModal({
               type="date"
               max={getTodayLocal()}
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={(e) => {
+                setDate(e.target.value);
+                setErrors((prev) => ({ ...prev, date: undefined, general: undefined }));
+              }}
               className="w-full rounded-lg border border-[#D4D3C9] bg-white px-3 py-2 text-sm text-[#29332F] focus:border-[#627C9A] focus:outline-none dark:border-[#3E4541] dark:bg-[#191C1A] dark:text-[#ECE9E2]"
             />
             {errors.date && (
@@ -205,7 +208,10 @@ export function EntryModal({
                 id="entry-start"
                 type="time"
                 value={startTime}
-                onChange={(e) => setStartTime(e.target.value)}
+                onChange={(e) => {
+                  setStartTime(e.target.value);
+                  setErrors((prev) => ({ ...prev, startTime: undefined, endTime: undefined, general: undefined }));
+                }}
                 className="w-full rounded-lg border border-[#D4D3C9] bg-white px-3 py-2 text-sm font-mono text-[#29332F] tabular-nums focus:border-[#627C9A] focus:outline-none dark:border-[#3E4541] dark:bg-[#191C1A] dark:text-[#ECE9E2]"
               />
               {errors.startTime && (
@@ -220,7 +226,10 @@ export function EntryModal({
                 id="entry-end"
                 type="time"
                 value={endTime}
-                onChange={(e) => setEndTime(e.target.value)}
+                onChange={(e) => {
+                  setEndTime(e.target.value);
+                  setErrors((prev) => ({ ...prev, endTime: undefined, general: undefined }));
+                }}
                 className="w-full rounded-lg border border-[#D4D3C9] bg-white px-3 py-2 text-sm font-mono text-[#29332F] tabular-nums focus:border-[#627C9A] focus:outline-none dark:border-[#3E4541] dark:bg-[#191C1A] dark:text-[#ECE9E2]"
               />
               {errors.endTime && (
@@ -262,7 +271,10 @@ export function EntryModal({
             <select
               id="entry-subject"
               value={subjectId}
-              onChange={(e) => setSubjectId(e.target.value)}
+              onChange={(e) => {
+                setSubjectId(e.target.value);
+                setErrors((prev) => ({ ...prev, subjectId: undefined }));
+              }}
               className="w-full rounded-lg border border-[#D4D3C9] bg-white px-3 py-2 text-sm text-[#29332F] focus:border-[#627C9A] focus:outline-none dark:border-[#3E4541] dark:bg-[#191C1A] dark:text-[#ECE9E2]"
             >
               <option value="">Select a subject...</option>
@@ -290,7 +302,10 @@ export function EntryModal({
                     type="button"
                     role="radio"
                     aria-checked={selected}
-                    onClick={() => setConfidence(opt.value)}
+                    onClick={() => {
+                      setConfidence(opt.value);
+                      setErrors((prev) => ({ ...prev, confidence: undefined }));
+                    }}
                     className={`flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-xl border px-1 py-2 text-center transition-colors ${
                       selected
                         ? 'border-[#627C9A] bg-[#E8EEF4] text-[#29332F] dark:border-[#829DB9] dark:bg-[#27313C] dark:text-[#ECE9E2]'

@@ -154,7 +154,7 @@ export function RightUtilityPanel({
               <option value="">All subjects</option>
               {subjects.map((s) => (
                 <option key={s.id} value={s.id}>
-                  {s.name}
+                  {s.name}{s.archived ? ' (Archived)' : ''}
                 </option>
               ))}
             </select>

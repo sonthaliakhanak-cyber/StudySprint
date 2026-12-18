@@ -19,6 +19,7 @@ import {
   calculateWeeklyProgress,
   createEntryId,
   filterAndSortEntries,
+  findOverlappingEntry,
   sortEntriesNewestFirst,
 } from './utils/calculations';
 import { getTodayLocal } from './utils/dateUtils';
@@ -229,23 +230,33 @@ export default function App() {
     durationMinutes: number;
     confidence: 1 | 2 | 3 | 4 | 5;
   }) => {
+    if (findOverlappingEntry(data.date, data.startTime, data.endTime, state.entries, data.id)) {
+      showToast('Could not save: overlaps with an existing session');
+      return;
+    }
+
     if (data.id) {
-      setState((prev) => ({
-        ...prev,
-        entries: prev.entries.map((entry) =>
-          entry.id === data.id
-            ? {
-                ...entry,
-                date: data.date,
-                startTime: data.startTime,
-                endTime: data.endTime,
-                subjectId: data.subjectId,
-                durationMinutes: data.durationMinutes,
-                confidence: data.confidence,
-              }
-            : entry,
-        ),
-      }));
+      setState((prev) => {
+        if (findOverlappingEntry(data.date, data.startTime, data.endTime, prev.entries, data.id)) {
+          return prev;
+        }
+        return {
+          ...prev,
+          entries: prev.entries.map((entry) =>
+            entry.id === data.id
+              ? {
+                  ...entry,
+                  date: data.date,
+                  startTime: data.startTime,
+                  endTime: data.endTime,
+                  subjectId: data.subjectId,
+                  durationMinutes: data.durationMinutes,
+                  confidence: data.confidence,
+                }
+              : entry,
+          ),
+        };
+      });
       showToast('Study entry updated');
     } else {
       const newEntry: StudyEntry = {
@@ -258,10 +269,15 @@ export default function App() {
         confidence: data.confidence,
         createdAt: Date.now(),
       };
-      setState((prev) => ({
-        ...prev,
-        entries: [newEntry, ...prev.entries],
-      }));
+      setState((prev) => {
+        if (findOverlappingEntry(data.date, data.startTime, data.endTime, prev.entries)) {
+          return prev;
+        }
+        return {
+          ...prev,
+          entries: [newEntry, ...prev.entries],
+        };
+      });
       showToast('Study entry saved');
     }
   };
