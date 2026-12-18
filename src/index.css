@@ -1,0 +1,156 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-dm: "DM Sans", system-ui, -apple-system, sans-serif;
+  --font-serif: "Lora", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* StudySprint Reading Room Palette */
+  --color-ivory: #F7F6F1;
+  --color-cream: #F0EFE7;
+  --color-warmwhite: #FFFFFF;
+  --color-sage-pale: #E8EDE5;
+  --color-lavender-pale: #EEEBF5;
+  --color-linen: #E5E5DD;
+
+  --color-dusty-blue: #627C9A;
+  --color-dusty-blue-deep: #4F6885;
+  --color-sage: #91A78F;
+  --color-sage-deep: #688066;
+  --color-dusty-lavender: #A49ABB;
+  --color-lavender-deep: #74698E;
+  --color-terracotta: #C78E78;
+  --color-terracotta-deep: #A0644E;
+  --color-antique-gold: #C5A66D;
+  --color-gold-deep: #8C703B;
+  --color-soft-teal: #81A8A0;
+  --color-teal-deep: #527B73;
+
+  --color-ink: #29332F;
+  --color-ink-secondary: #5B655F;
+  --color-ink-muted: #768079;
+}
+
+:root {
+  --app-font: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --heading-font: "Lora", Georgia, serif;
+  --canvas: #F7F6F1;
+  --panel: #F0EFE7;
+  --surface: #FFFFFF;
+  --surface-subtle: #F0EFE7;
+  --border-subtle: #E5E5DD;
+  --text-primary: #29332F;
+  --text-secondary: #5B655F;
+  --text-muted: #768079;
+  --accent: #56708E;
+  --accent-hover: #475F7B;
+}
+
+.dark {
+  --canvas: #171918;
+  --panel: #1C1F1D;
+  --surface: #202422;
+  --surface-subtle: #272C29;
+  --border-subtle: #303632;
+  --text-primary: #ECE9E2;
+  --text-secondary: #B9B4A9;
+  --text-muted: #938E84;
+  --accent: #829DB9;
+  --accent-hover: #96B0CB;
+}
+
+html {
+  font-family: var(--app-font);
+  background-color: var(--canvas);
+  color: var(--text-primary);
+  overflow-x: hidden;
+}
+
+html[data-font="plus-jakarta"] {
+  --app-font: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --heading-font: "Lora", Georgia, serif;
+}
+
+html[data-font="dm-sans"] {
+  --app-font: "DM Sans", system-ui, -apple-system, sans-serif;
+  --heading-font: "DM Sans", system-ui, -apple-system, sans-serif;
+}
+
+html[data-font="lora"] {
+  --app-font: "Lora", Georgia, serif;
+  --heading-font: "Lora", Georgia, serif;
+}
+
+html[data-font="system"] {
+  --app-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --heading-font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+html[data-text-size="small"] {
+  font-size: 14px;
+}
+
+html[data-text-size="medium"] {
+  font-size: 15px;
+}
+
+html[data-text-size="large"] {
+  font-size: 16.5px;
+}
+
+body {
+  font-family: var(--app-font);
+  background-color: var(--canvas);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  transition: background-color 180ms ease, color 180ms ease;
+}
+
+.font-heading {
+  font-family: var(--heading-font);
+}
+
+/* Gentle dark mode optical compensation for warm readability */
+.dark body {
+  letter-spacing: 0.008em;
+}
+
+/* Warm understated scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(118, 128, 121, 0.28);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(118, 128, 121, 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
